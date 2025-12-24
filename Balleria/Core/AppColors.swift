@@ -22,7 +22,16 @@ struct AppColors {
     
     // Status
     static let success = Color(hex: "4CAF50")
+    static let warning = Color(hex: "FF9800")
     static let error = Color(hex: "F44336")
+    
+    // Map & Location
+    static let mapIndicator = Color(hex: "E74C3C")
+    static let mapIndicatorShadow = Color(hex: "E74C3C").opacity(0.3)
+    
+    // Cards & Sections
+    static let cardBackground = Color(hex: "FFFFFF")
+    static let divider = Color(hex: "E0E0E0")
 }
 
 extension Color {

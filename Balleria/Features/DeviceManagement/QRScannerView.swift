@@ -6,88 +6,136 @@ struct QRScannerView: View {
     
     var body: some View {
         ZStack {
-            AppColors.primary.ignoresSafeArea()
+            // Gradient background
+            LinearGradient(
+                gradient: Gradient(colors: [AppColors.primary, AppColors.primary.opacity(0.8)]),
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .ignoresSafeArea()
             
             VStack {
+                // Back button
                 HStack {
                     Button(action: onBack) {
                         Image(systemName: "chevron.left")
+                            .font(.system(size: 20, weight: .semibold))
                             .foregroundColor(.white)
                             .padding(12)
-                            .background(Color.white.opacity(0.1))
+                            .background(Color.white.opacity(0.2))
                             .clipShape(Circle())
                     }
                     Spacer()
                 }
-                .padding()
+                .padding(.horizontal, 20)
+                .padding(.top, 10)
                 
                 Spacer()
                 
-                // Scanner Frame
-                ZStack {
-                    RoundedRectangle(cornerRadius: 20)
-                        .stroke(Color.white.opacity(0.5), lineWidth: 2)
-                        .frame(width: 250, height: 250)
-                    
-                    // QR Corners (Simulated)
-                    ScannerBracket()
-                        .stroke(Color.white, lineWidth: 4)
-                        .frame(width: 280, height: 280)
-                    
-                    // QR Image Mock
-                    Image(systemName: "qrcode")
-                        .resizable()
-                        .frame(width: 150, height: 150)
-                        .foregroundColor(.white)
-                }
+                // QR Scanner Frame
+                QRScannerFrame()
+                    .onTapGesture {
+                        // Simulate QR detection
+                        onDetected()
+                    }
                 
                 Spacer()
                 
-                HStack(spacing: 12) {
-                    Image(systemName: "qrcode.viewfinder")
-                    Text("Scan QR Code to Continue")
-                        .font(AppFonts.medium(size: 14))
-                }
-                .foregroundColor(.white)
-                .padding(.bottom, 40)
-                
-                // Secret button to simulate detection for the prototype
-                Button("Simulate Detection") {
-                    onDetected()
-                }
-                .foregroundColor(.white.opacity(0.3))
-                .font(.caption)
-                .padding(.bottom, 20)
+                // Bottom text
+                Text("Scan QR Code to Continue")
+                    .font(AppFonts.medium(size: 16))
+                    .foregroundColor(.white)
+                    .padding(.bottom, 50)
             }
         }
     }
 }
 
-struct ScannerBracket: Shape {
+// MARK: - QR Scanner Frame
+struct QRScannerFrame: View {
+    @State private var isAnimating = false
+    
+    var body: some View {
+        ZStack {
+            // Outer frame with rounded corners
+            RoundedRectangle(cornerRadius: 25)
+                .stroke(Color.white.opacity(0.5), lineWidth: 2)
+                .frame(width: 250, height: 250)
+            
+            // Corner brackets
+            QRCorners()
+            
+            // QR Code placeholder (simulated)
+            VStack(spacing: 8) {
+                Image(systemName: "qrcode")
+                    .font(.system(size: 100))
+                    .foregroundColor(.white.opacity(0.3))
+            }
+            
+            // Scanning line animation
+            Rectangle()
+                .fill(
+                    LinearGradient(
+                        gradient: Gradient(colors: [Color.white.opacity(0), Color.white.opacity(0.8), Color.white.opacity(0)]),
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                )
+                .frame(width: 220, height: 3)
+                .offset(y: isAnimating ? 100 : -100)
+                .animation(
+                    Animation.easeInOut(duration: 2)
+                        .repeatForever(autoreverses: true),
+                    value: isAnimating
+                )
+        }
+        .onAppear {
+            isAnimating = true
+        }
+    }
+}
+
+// MARK: - QR Corners
+struct QRCorners: View {
+    var body: some View {
+        ZStack {
+            // Top left
+            CornerShape()
+                .stroke(Color.white, lineWidth: 4)
+                .frame(width: 40, height: 40)
+                .offset(x: -105, y: -105)
+            
+            // Top right
+            CornerShape()
+                .stroke(Color.white, lineWidth: 4)
+                .frame(width: 40, height: 40)
+                .rotationEffect(.degrees(90))
+                .offset(x: 105, y: -105)
+            
+            // Bottom left
+            CornerShape()
+                .stroke(Color.white, lineWidth: 4)
+                .frame(width: 40, height: 40)
+                .rotationEffect(.degrees(-90))
+                .offset(x: -105, y: 105)
+            
+            // Bottom right
+            CornerShape()
+                .stroke(Color.white, lineWidth: 4)
+                .frame(width: 40, height: 40)
+                .rotationEffect(.degrees(180))
+                .offset(x: 105, y: 105)
+        }
+    }
+}
+
+// MARK: - Corner Shape
+struct CornerShape: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()
-        let length: CGFloat = 40
-        
-        // Top Left
-        path.move(to: CGPoint(x: rect.minX, y: rect.minY + length))
+        path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
         path.addLine(to: CGPoint(x: rect.minX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.minX + length, y: rect.minY))
-        
-        // Top Right
-        path.move(to: CGPoint(x: rect.maxX - length, y: rect.minY))
         path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + length))
-        
-        // Bottom Right
-        path.move(to: CGPoint(x: rect.maxX, y: rect.maxY - length))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.maxX - length, y: rect.maxY))
-        
-        // Bottom Left
-        path.move(to: CGPoint(x: rect.minX + length, y: rect.maxY ))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY - length))
-        
         return path
     }
 }

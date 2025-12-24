@@ -12,6 +12,7 @@ enum AppStep {
     case roomAssignment
     case configuration
     case success
+    case main
 }
 
 struct ContentView: View {
@@ -79,7 +80,9 @@ struct ContentView: View {
                     onBack: { currentStep = .roomAssignment }
                 )
             case .success:
-                SuccessView(onDone: { currentStep = .welcome })
+                SuccessView(onDone: { currentStep = .main })
+            case .main:
+                MainTabView()
             }
         }
         .animation(.default, value: currentStep)
