@@ -43,7 +43,7 @@ extension String {
 struct LocalizationMock {
     static let translations: [AppLanguage: [String: String]] = [
         .english: [
-            "welcome_title": "Welcome to Bellaria Device Management",
+            "welcome_title": "Welcome to Bellaria Device \nManagement",
             "welcome_subtitle": "Track, manage, and maintain your Bellaria devices",
             "login_email": "Login With Email",
             "scan_qr": "Scan Device QR To Begin",

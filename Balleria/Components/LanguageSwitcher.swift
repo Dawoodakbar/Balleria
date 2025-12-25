@@ -6,13 +6,10 @@ struct LanguageSwitcher: View {
     var body: some View {
         Menu {
             ForEach(AppLanguage.allCases) { lang in
-                Button(action: {
+                Button {
                     locManager.currentLanguage = lang
-                }) {
-                    HStack {
-                        Text(lang.flag)
-                        Text(lang.name)
-                    }
+                } label: {
+                    Text("\(lang.flag)  \(lang.name)")
                 }
             }
         } label: {
@@ -23,13 +20,14 @@ struct LanguageSwitcher: View {
                 Image(systemName: "chevron.down")
                     .font(.system(size: 12))
             }
-            .foregroundColor(AppColors.textPrimary)
+            .foregroundColor(.black)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .background(Color.white.opacity(0.8))
             .cornerRadius(20)
             .shadow(color: Color.black.opacity(0.1), radius: 5, x: 0, y: 2)
         }
+
     }
 }
 

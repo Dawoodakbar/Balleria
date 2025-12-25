@@ -8,52 +8,60 @@ struct WelcomeView: View {
     var body: some View {
         ZStack {
             // Background Image (Placeholder logic)
-            Color.white.ignoresSafeArea()
+            Image("background")
+                .resizable()
+                .scaledToFit()
+          //  Color.white.ignoresSafeArea()
             
             // This represents the teal smoke / device image from design
-            VStack {
-                Spacer()
-                RoundedRectangle(cornerRadius: 30)
-                    .fill(
-                        LinearGradient(colors: [AppColors.accent.opacity(0.8), AppColors.accent.opacity(0.2)], startPoint: .top, endPoint: .bottom)
-                    )
-                    .frame(height: 400)
-                    .overlay(
-                        Text("Image Placeholder")
-                            .foregroundColor(.white)
-                    )
-            }
-            .ignoresSafeArea(edges: .bottom)
+//            VStack {
+//                Spacer()
+//                RoundedRectangle(cornerRadius: 30)
+//                    .fill(
+//                        LinearGradient(colors: [AppColors.accent.opacity(0.8), AppColors.accent.opacity(0.2)], startPoint: .top, endPoint: .bottom)
+//                    )
+//                    .frame(height: 400)
+//                    
+//            }
+//            .ignoresSafeArea(edges: .bottom)
             
-            VStack(spacing: 30) {
-                HStack {
-                    Spacer()
-                    LanguageSwitcher()
-                }
-                .padding(.top, 10)
+            VStack {
                 
                 Spacer()
                 
-                VStack(spacing: 12) {
-                    Text("welcome_title".localized(locManager.currentLanguage))
-                        .font(AppFonts.bold(size: 28))
-                        .foregroundColor(AppColors.textPrimary)
-                        .multilineTextAlignment(.center)
+                VStack(spacing: 14) {
                     
-                    Text("welcome_subtitle".localized(locManager.currentLanguage))
-                        .font(AppFonts.regular(size: 16))
-                        .foregroundColor(AppColors.textSecondary)
-                        .multilineTextAlignment(.center)
-                }
-                .padding(.horizontal, 40)
-                
-                VStack(spacing: 16) {
-                    BalleriaButton(title: "login_email".localized(locManager.currentLanguage), style: .primary, action: onLogin)
+                    // TEXT BLOCK
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("welcome_title".localized(locManager.currentLanguage))
+                            .font(AppFonts.bold(size: 24))
+                            .foregroundColor(AppColors.textPrimary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        
+                        Text("welcome_subtitle".localized(locManager.currentLanguage))
+                            .font(AppFonts.regular(size: 14))
+                            .foregroundColor(AppColors.textSecondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                     
-                    BalleriaButton(title: "scan_qr".localized(locManager.currentLanguage), style: .secondary, action: onScan)
+                    // BUTTON BLOCK
+                    VStack(spacing: 8) {
+                        BalleriaButton(
+                            title: "login_email".localized(locManager.currentLanguage),
+                            style: .primary,
+                            action: onLogin
+                        )
+                        
+                        BalleriaButton(
+                            title: "scan_qr".localized(locManager.currentLanguage),
+                            style: .secondary,
+                            action: onScan
+                        )
+                    }
                 }
                 .padding(.horizontal, 24)
                 .padding(.bottom, 40)
+
             }
         }
     }

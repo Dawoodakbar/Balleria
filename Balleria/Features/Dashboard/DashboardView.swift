@@ -3,53 +3,63 @@ import SwiftUI
 struct DashboardView: View {
     @State private var showDeviceList = false
     @State private var selectedDeviceFilter: DeviceStatus? = nil
+    @State private var showChatbot = false
     
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 25) {
-                // Header
-                DashboardHeader()
-                
-                // Today's Tasks
-                DashboardSection(title: "Today's Tasks", showFilter: true) {
-                    if MockData.todaysTasks.isEmpty {
-                        EmptySectionView(icon: "list.bullet.rectangle.portrait", message: "No Tasks to show")
-                    } else {
+        ZStack(alignment: .bottomTrailing) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 25) {
+                    // Header
+                    DashboardHeader()
+                    
+                    // Today's Tasks
+                    DashboardSection(title: "Today's Tasks", showFilter: true) {
+                        if MockData.todaysTasks.isEmpty {
+                            EmptySectionView(icon: "list.bullet.rectangle.portrait", message: "No Tasks to show")
+                        } else {
+                            VStack(spacing: 12) {
+                                ForEach(MockData.todaysTasks) { task in
+                                    TodayTaskCard(task: task)
+                                }
+                            }
+                            .padding(.horizontal)
+                        }
+                    }
+                    
+                    // Device Analysis
+                    DashboardSection(title: "Device Analysis") {
+                        DeviceAnalysisCard()
+                    }
+                    
+                    // Service & Maintenance
+                    DashboardSection(title: "Service & Maintenance", subtitle: "Recently Scheduled", showSeeAll: true) {
                         VStack(spacing: 12) {
-                            ForEach(MockData.todaysTasks) { task in
-                                TodayTaskCard(task: task)
-                            }
-                        }
-                        .padding(.horizontal)
-                    }
-                }
-                
-                // Device Analysis
-                DashboardSection(title: "Device Analysis") {
-                    DeviceAnalysisCard()
-                }
-                
-                // Service & Maintenance
-                DashboardSection(title: "Service & Maintenance", subtitle: "Recently Scheduled", showSeeAll: true) {
-                    VStack(spacing: 12) {
-                        MaintenanceTaskCard(task: MockData.cleaningTasks[0], isCompact: true)
-                        MaintenanceTaskCard(task: MockData.batteryTasks[0], isCompact: true)
-                    }
-                }
-                
-                // Device Management
-                DashboardSection(title: "Device Management", showSeeAll: true, onSeeAll: { showDeviceList = true }) {
-                    VStack(spacing: 15) {
-                        ForEach(MockData.devices) { device in
-                            NavigationLink(destination: DeviceDetailView(device: device)) {
-                                DeviceStatusCard(device: device)
-                            }
-                            .buttonStyle(PlainButtonStyle())
+                            MaintenanceTaskCard(task: MockData.cleaningTasks[0], isCompact: true)
+                            MaintenanceTaskCard(task: MockData.batteryTasks[0], isCompact: true)
                         }
                     }
+                    
+                    // Device Management
+                    DashboardSection(title: "Device Management", showSeeAll: true, onSeeAll: { showDeviceList = true }) {
+                        VStack(spacing: 15) {
+                            ForEach(MockData.devices) { device in
+                                NavigationLink(destination: DeviceDetailView(device: device)) {
+                                    DeviceStatusCard(device: device)
+                                }
+                                .buttonStyle(PlainButtonStyle())
+                            }
+                        }
+                    }
                 }
+                .padding(.bottom, 100) // Extra padding for floating button
             }
-            .padding(.bottom, 30)
+            
+            // Floating Chatbot Button
+            FloatingChatButton {
+                showChatbot = true
+            }
+            .padding(.trailing, 20)
+            .padding(.bottom, 20)
         }
         .background(AppColors.backgroundSecondary.ignoresSafeArea())
         .navigationBarHidden(true)
@@ -57,6 +67,9 @@ struct DashboardView: View {
             NavigationView {
                 DeviceListView()
             }
+        }
+        .fullScreenCover(isPresented: $showChatbot) {
+            ChatView()
         }
     }
 }

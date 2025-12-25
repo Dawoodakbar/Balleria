@@ -87,9 +87,3 @@ struct MockData {
     ]
 }
 
-// MARK: - User Role Enum
-enum UserRole: String, CaseIterable {
-    case admin = "Admin"
-    case supervisor = "Supervisor"
-    case housekeeping = "Housekeeping"
-}
