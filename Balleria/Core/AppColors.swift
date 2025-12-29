@@ -2,21 +2,28 @@ import SwiftUI
 
 struct AppColors {
     // Primary Navy/Dark Blue
-    static let primary = Color(hex: "232A56")
+    static let primary = Color("BalleriaDarkBlue")
     
-    // Teal/Cyan Smoke effect (from Onboarding image)
-    static let accent = Color(hex: "30D5C8")
+    // Teal/Cyan Smoke effect
+    static let accent = Color("BalleriaTeal")
+    
+    // Secondary/Light Blue
+    static let secondary = Color("BalleriaLightBlue")
+    
+    // Gradient Colors
+    static let gradientStart = Color("BalleriaGradientStart")
+    static let gradientEnd = Color("BalleriaGradientEnd")
     
     // Backgrounds
-    static let backgroundPrimary = Color(hex: "FFFFFF")
-    static let backgroundSecondary = Color(hex: "F5F7FA")
+    static let backgroundPrimary = Color("BalleriaDarkBlue") // Defaulting to dark as per some screens, or handle per view
+    static let backgroundSecondary = Color(hex: "F5F7FA") // Keep or replace if there's a specific asset
     
     // Forms & Inputs
     static let inputBackground = Color(hex: "F2F2F2")
     static let inputBorder = Color(hex: "E0E0E0")
     
     // Text
-    static let textPrimary = Color(hex: "232A56")
+    static let textPrimary = Color("BalleriaDarkBlue")
     static let textSecondary = Color(hex: "717171")
     static let textLight = Color(hex: "FFFFFF")
     

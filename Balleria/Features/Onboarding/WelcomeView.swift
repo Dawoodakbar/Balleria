@@ -11,6 +11,7 @@ struct WelcomeView: View {
             Image("background")
                 .resizable()
                 .scaledToFit()
+                .offset(y: -130)
           //  Color.white.ignoresSafeArea()
             
             // This represents the teal smoke / device image from design
@@ -63,6 +64,7 @@ struct WelcomeView: View {
                 .padding(.bottom, 40)
 
             }
+            
         }
     }
 }

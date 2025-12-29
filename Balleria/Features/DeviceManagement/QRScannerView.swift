@@ -6,46 +6,50 @@ struct QRScannerView: View {
     
     var body: some View {
         ZStack {
-            // Gradient background
-            LinearGradient(
-                gradient: Gradient(colors: [AppColors.primary, AppColors.primary.opacity(0.8)]),
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea()
+            // Background - Dark (Black or Deep Blue)
+            Color.black.ignoresSafeArea() 
+            // OR AppColors.primary if it's very dark. Design looks black.
+            // Using AppColors.primary (Dark Blue) as base but maybe Design is Black?
+            // "Login with QR" image 2 looks black/very dark.
             
-            VStack {
-                // Back button
-                HStack {
-                    Button(action: onBack) {
-                        Image(systemName: "chevron.left")
-                            .font(.system(size: 20, weight: .semibold))
-                            .foregroundColor(.white)
-                            .padding(12)
-                            .background(Color.white.opacity(0.2))
-                            .clipShape(Circle())
-                    }
-                    Spacer()
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 10)
+            VStack(spacing: 0) {
+                
                 
                 Spacer()
                 
                 // QR Scanner Frame
                 QRScannerFrame()
                     .onTapGesture {
-                        // Simulate QR detection
                         onDetected()
                     }
                 
                 Spacer()
                 
-                // Bottom text
+                // Bottom Text / Instruction
                 Text("Scan QR Code to Continue")
                     .font(AppFonts.medium(size: 16))
+                    .foregroundColor(.white.opacity(0.8))
+                    .padding(.bottom, 20)
+                
+                // Scan Icon Indicator
+                Image(systemName: "viewfinder")
+                    .font(.system(size: 24))
                     .foregroundColor(.white)
                     .padding(.bottom, 50)
+            }
+            
+            // Back Button (Floating Top Left)
+            VStack {
+                HStack {
+                    CustomBackButton(action: onBack)
+                    Spacer()
+                }
+                .padding(.leading, 24)
+                .padding(.top, 20) // Adjust to align with Header? 
+                // Header is centered?
+                // Image 2 shows "Bellaria | Login with QR" centered at top.
+                // Back button is on the far left.
+                Spacer()
             }
         }
     }
