@@ -5,15 +5,24 @@ struct DashboardView: View {
     @State private var showFilter = false
     @State private var showChatbot = false
     
+    // Filter states
+    @State private var selectedLocations: Set<String> = []
+    @State private var selectedDeviceTypes: Set<String> = []
+    @State private var selectedStatuses: Set<String> = []
+    @State private var selectedRooms: Set<String> = []
+    
     var body: some View {
-        ZStack(alignment: .bottomTrailing) {
+        ZStack(alignment: .topTrailing) {
+            // Main Content
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 0) {
                     // Header with Filter
-                    DashboardHeaderWithFilter(onFilterTap: { showFilter = true })
-                        .padding(.horizontal, 20)
-                        .padding(.top, 10)
-                        .padding(.bottom, 20)
+                    DashboardHeaderWithFilter(
+                        showFilter: $showFilter
+                    )
+                    .padding(.horizontal, 20)
+                    .padding(.top, 10)
+                    .padding(.bottom, 20)
                     
                     // Dashboard Title
                     Text("Dashboard")
@@ -45,14 +54,32 @@ struct DashboardView: View {
             .background(AppColors.backgroundSecondary.ignoresSafeArea())
             
             // Floating Chatbot Button
-            FloatingChatButton(action: { showChatbot = true })
+            VStack {
+                Spacer()
+                HStack {
+                    Spacer()
+                    FloatingChatButton(action: { showChatbot = true })
+                        .padding(.trailing, 20)
+                        .padding(.bottom, 20)
+                }
+            }
+            
+            // Filter Dropdown Overlay
+            if showFilter {
+                FilterDropdownOverlay(
+                    isPresented: $showFilter,
+                    selectedLocations: $selectedLocations,
+                    selectedDeviceTypes: $selectedDeviceTypes,
+                    selectedStatuses: $selectedStatuses,
+                    selectedRooms: $selectedRooms
+                )
+                .padding(.top, 60)
                 .padding(.trailing, 20)
-                .padding(.bottom, 20)
+                .transition(.opacity.combined(with: .scale(scale: 0.95, anchor: .topTrailing)))
+            }
         }
+        .animation(.easeInOut(duration: 0.2), value: showFilter)
         .navigationBarHidden(true)
-        .sheet(isPresented: $showFilter) {
-            DashboardFilterView()
-        }
         .sheet(isPresented: $showDeviceList) {
             NavigationView {
                 DeviceListView()
@@ -64,12 +91,114 @@ struct DashboardView: View {
     }
 }
 
+// MARK: - Filter Dropdown Overlay
+struct FilterDropdownOverlay: View {
+    @Binding var isPresented: Bool
+    @Binding var selectedLocations: Set<String>
+    @Binding var selectedDeviceTypes: Set<String>
+    @Binding var selectedStatuses: Set<String>
+    @Binding var selectedRooms: Set<String>
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 16) {
+                    FilterDropdownSection(
+                        title: "Location",
+                        options: ["Floor 1", "Floor 2"],
+                        selected: $selectedLocations
+                    )
+                    
+                    FilterDropdownSection(
+                        title: "Device Type",
+                        options: ["AirSeat", "AirCube"],
+                        selected: $selectedDeviceTypes
+                    )
+                    
+                    FilterDropdownSection(
+                        title: "Status",
+                        options: ["Healthy", "Service Due", "Offline"],
+                        selected: $selectedStatuses
+                    )
+                    
+                    FilterDropdownSection(
+                        title: "Room no",
+                        options: ["Room-102", "Room-103", "Room-104"],
+                        selected: $selectedRooms
+                    )
+                }
+                .padding(16)
+            }
+            .frame(maxHeight: 350)
+            
+            // Apply Filter Button
+            Button(action: { isPresented = false }) {
+                Text("Apply Filter")
+                    .font(AppFonts.semiBold(size: 14))
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 44)
+                    .background(AppColors.primary)
+                    .cornerRadius(22)
+            }
+            .padding(16)
+        }
+        .frame(width: 200)
+        .background(Color.white)
+        .cornerRadius(12)
+        .shadow(color: Color.black.opacity(0.15), radius: 10, x: 0, y: 5)
+    }
+}
+
+// MARK: - Filter Dropdown Section
+struct FilterDropdownSection: View {
+    let title: String
+    let options: [String]
+    @Binding var selected: Set<String>
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .font(AppFonts.semiBold(size: 12))
+                .foregroundColor(AppColors.textSecondary)
+            
+            VStack(spacing: 4) {
+                ForEach(options, id: \.self) { option in
+                    Button(action: {
+                        if selected.contains(option) {
+                            selected.remove(option)
+                        } else {
+                            selected.insert(option)
+                        }
+                    }) {
+                        HStack {
+                            Text(option)
+                                .font(AppFonts.regular(size: 12))
+                                .foregroundColor(AppColors.textPrimary)
+                            
+                            Spacer()
+                            
+                            if selected.contains(option) {
+                                Image(systemName: "checkmark")
+                                    .font(.system(size: 10, weight: .bold))
+                                    .foregroundColor(AppColors.primary)
+                            }
+                        }
+                        .padding(.vertical, 6)
+                    }
+                }
+            }
+        }
+    }
+}
+
 // MARK: - Dashboard Header with Filter
 struct DashboardHeaderWithFilter: View {
-    var onFilterTap: () -> Void
+    @Binding var showFilter: Bool
     
     var body: some View {
         HStack {
+            // Logo
             HStack(spacing: 12) {
                 Image(systemName: "wave.3.right")
                     .font(.system(size: 28, weight: .bold))
@@ -84,14 +213,22 @@ struct DashboardHeaderWithFilter: View {
             Spacer()
             
             // Filter Button
-            Button(action: onFilterTap) {
+            Button(action: { showFilter.toggle() }) {
                 HStack(spacing: 6) {
                     Image(systemName: "line.3.horizontal.decrease.circle")
-                        .font(.system(size: 20))
+                        .font(.system(size: 16))
                     Text("Filter")
                         .font(AppFonts.medium(size: 14))
                 }
                 .foregroundColor(AppColors.primary)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(Color.white)
+                .cornerRadius(20)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20)
+                        .stroke(Color.gray.opacity(0.2), lineWidth: 1)
+                )
             }
             
             // Profile Picture
@@ -290,7 +427,7 @@ struct ServiceMaintenanceSection: View {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Service & Maintenance")
+                        Text("Service & Maintainence")
                             .font(AppFonts.bold(size: 18))
                             .foregroundColor(AppColors.primary)
                         Text("Recently Scheduled")
@@ -439,7 +576,7 @@ struct DeviceManagementCard: View {
             
             VStack(alignment: .leading, spacing: 6) {
                 InfoRow(label: "Device ID:", value: "123455")
-                InfoRow(label: "Assigned Location:", value: "Room 102 - Floor 01")
+                InfoRow(label: "Assigned Location:", value: "Room \(device.room) - Floor \(device.floor)")
                 InfoRow(label: "Last Maintenance:", value: "2 days ago")
                 
                 HStack {

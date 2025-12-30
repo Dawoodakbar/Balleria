@@ -164,3 +164,152 @@ struct CheckboxToggleStyle: ToggleStyle {
         .buttonStyle(PlainButtonStyle())
     }
 }
+
+// MARK: - Balleria Dropdown
+struct BalleriaDropdown<T: Hashable>: View {
+    let label: String
+    let placeholder: String
+    let options: [T]
+    @Binding var selection: T?
+    var displayString: (T) -> String = { "\($0)" }
+    
+    @State private var isExpanded: Bool = false
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(label)
+                .font(AppFonts.bold(size: 14))
+                .foregroundColor(AppColors.primary)
+            
+            VStack(spacing: 0) {
+                // Dropdown Button
+                Button(action: { 
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        isExpanded.toggle() 
+                    }
+                }) {
+                    HStack {
+                        Text(selection != nil ? displayString(selection!) : placeholder)
+                            .font(AppFonts.regular(size: 14))
+                            .foregroundColor(selection != nil ? AppColors.textPrimary : .gray)
+                        Spacer()
+                        Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                            .font(.system(size: 12))
+                            .foregroundColor(.gray)
+                    }
+                    .padding()
+                    .background(Color.white)
+                    .cornerRadius(isExpanded ? 15 : 15)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 15)
+                            .stroke(Color.gray.opacity(0.2), lineWidth: 1)
+                    )
+                }
+                
+                // Dropdown Options
+                if isExpanded {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(Array(options.enumerated()), id: \.offset) { index, option in
+                            Button(action: {
+                                selection = option
+                                withAnimation(.easeInOut(duration: 0.2)) {
+                                    isExpanded = false
+                                }
+                            }) {
+                                HStack {
+                                    Text(displayString(option))
+                                        .font(AppFonts.regular(size: 14))
+                                        .foregroundColor(AppColors.textPrimary)
+                                    Spacer()
+                                    if selection == option {
+                                        Image(systemName: "checkmark")
+                                            .font(.system(size: 14, weight: .bold))
+                                            .foregroundColor(AppColors.primary)
+                                    }
+                                }
+                                .padding()
+                                .background(selection == option ? Color.gray.opacity(0.1) : Color.white)
+                            }
+                            
+                            if index < options.count - 1 {
+                                Divider()
+                            }
+                        }
+                    }
+                    .background(Color.white)
+                    .cornerRadius(10)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 10)
+                            .stroke(Color.gray.opacity(0.2), lineWidth: 1)
+                    )
+                    .padding(.top, 4)
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Balleria TextArea
+struct BalleriaTextArea: View {
+    let label: String
+    let placeholder: String
+    @Binding var text: String
+    var height: CGFloat = 100
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(label)
+                .font(AppFonts.bold(size: 14))
+                .foregroundColor(AppColors.primary)
+            
+            ZStack(alignment: .topLeading) {
+                TextEditor(text: $text)
+                    .font(AppFonts.regular(size: 14))
+                    .frame(height: height)
+                    .padding(8)
+                    .scrollContentBackground(.hidden)
+                    .background(Color.white)
+                    .cornerRadius(15)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 15)
+                            .stroke(Color.gray.opacity(0.2), lineWidth: 1)
+                    )
+                
+                if text.isEmpty {
+                    Text(placeholder)
+                        .font(AppFonts.regular(size: 14))
+                        .foregroundColor(Color.gray.opacity(0.5))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 16)
+                        .allowsHitTesting(false)
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Balleria Simple TextField (for forms without icons)
+struct BalleriaSimpleTextField: View {
+    let label: String
+    let placeholder: String
+    @Binding var text: String
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(label)
+                .font(AppFonts.bold(size: 14))
+                .foregroundColor(AppColors.primary)
+            
+            TextField(placeholder, text: $text)
+                .font(AppFonts.regular(size: 14))
+                .padding()
+                .background(Color.white)
+                .cornerRadius(15)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 15)
+                        .stroke(Color.gray.opacity(0.2), lineWidth: 1)
+                )
+        }
+    }
+}
+
