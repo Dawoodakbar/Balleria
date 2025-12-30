@@ -7,87 +7,83 @@ struct RoomAssignmentView: View {
     var onBack: () -> Void
     
     var body: some View {
-        VStack(spacing: 0) {
-            HeaderView(title: "Assign Device to Room", onBack: onBack)
+        ZStack(alignment: .topLeading) {
+            AppColors.primary.ignoresSafeArea()
             
-            ZStack {
-                AppColors.backgroundSecondary.ignoresSafeArea()
-                
-                VStack(spacing: 0) {
-                    BalleriaCard {
-                        VStack(spacing: 25) {
-                            // Floor No
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text("Floor No")
-                                    .font(AppFonts.semiBold(size: 14))
-                                    .foregroundColor(AppColors.textPrimary)
-                                
-                                Menu {
-                                    ForEach(1...10, id: \.self) { floor in
-                                        Button("\(floor)") {
-                                            floorNo = "\(floor)"
-                                        }
-                                    }
-                                } label: {
-                                    HStack {
-                                        Text(floorNo.isEmpty ? "Select Floor" : floorNo)
-                                            .font(AppFonts.regular(size: 14))
-                                            .foregroundColor(floorNo.isEmpty ? .gray : .black)
-                                        Spacer()
-                                        Image(systemName: "chevron.down")
-                                            .font(.system(size: 12))
-                                            .foregroundColor(.gray)
-                                    }
-                                    .padding()
-                                    .background(AppColors.inputBackground)
-                                    .cornerRadius(12)
-                                }
-                            }
-                            
-                            // Room No
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text("Room No")
-                                    .font(AppFonts.semiBold(size: 14))
-                                    .foregroundColor(AppColors.textPrimary)
-                                
-                                Menu {
-                                    ForEach(1...50, id: \.self) { room in
-                                        Button("\(room)") {
-                                            roomNo = "\(room)"
-                                        }
-                                    }
-                                } label: {
-                                    HStack {
-                                        Text(roomNo.isEmpty ? "Select Room" : roomNo)
-                                            .font(AppFonts.regular(size: 14))
-                                            .foregroundColor(roomNo.isEmpty ? .gray : .black)
-                                        Spacer()
-                                        Image(systemName: "chevron.down")
-                                            .font(.system(size: 12))
-                                            .foregroundColor(.gray)
-                                    }
-                                    .padding()
-                                    .background(AppColors.inputBackground)
-                                    .cornerRadius(12)
-                                }
-                            }
-                            
-                            Spacer().frame(height: 50)
-                            
-                            BalleriaButton(title: "Continue", style: .primary) {
-                                onContinue()
-                            }
+            VStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack {
+                        Button(action: onBack) {
+                            Image(systemName: "chevron.left")
+                                .foregroundColor(AppColors.primary)
+                                .padding(10)
+                                .background(Color.white)
+                                .clipShape(Circle())
                         }
-                        .padding(.vertical, 20)
+                        Spacer()
                     }
                     .padding(.horizontal, 24)
-                    .offset(y: -40)
+                    .padding(.top, 24)
+                    .padding(.bottom, 16)
                     
-                    Spacer()
+                    Text("Assign Device to Room")
+                        .font(AppFonts.bold(size: 24))
+                        .foregroundColor(AppColors.primary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.bottom, 24)
                 }
+                .background(Color.white)
+                
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 30) {
+                        // Floor No (Used as Room No in design screenshots)
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Room No")
+                                .font(AppFonts.medium(size: 14))
+                                .foregroundColor(AppColors.textPrimary)
+                            
+                            TextField("4", text: $floorNo)
+                                .padding()
+                                .background(AppColors.inputBackground)
+                                .cornerRadius(25)
+                                .font(AppFonts.regular(size: 14))
+                        }
+                        
+                        // Room No
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Room No")
+                                .font(AppFonts.medium(size: 14))
+                                .foregroundColor(AppColors.textPrimary)
+                            
+                            TextField("2", text: $roomNo)
+                                .padding()
+                                .background(AppColors.inputBackground)
+                                .cornerRadius(25)
+                                .font(AppFonts.regular(size: 14))
+                        }
+                        
+                        Spacer()
+                            .frame(height: 20)
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.top, 40)
+                }
+                .background(Color.white)
+                
+                VStack(spacing: 0) {
+                    BalleriaButton(title: "Continue", style: .primary) {
+                        onContinue()
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.top, 20)
+                    .padding(.bottom, 20)
+                }
+                .background(Color.white)
+                .ignoresSafeArea(edges: .bottom)
             }
+            .background(Color.white)
+            .cornerRadius(40, corners: [.topLeft, .topRight])
         }
-        .background(AppColors.primary.ignoresSafeArea())
     }
 }
 

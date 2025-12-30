@@ -23,6 +23,12 @@ struct MockData {
         MaintenanceTask(type: .cartridge, deviceName: "AirCube", deviceId: "#14100", room: "05", floor: "02", lastDone: Date().addingTimeInterval(-86400 * 15), frequency: "Every 200 hrs", levelPercentage: 8, iconName: "air.purifier")
     ]
     
+    // MARK: - Maintenance Tasks
+    static let maintenanceTasks: [MaintenanceTask] = [
+        MaintenanceTask(type: .battery, deviceName: "AirSafe", deviceId: "#12098", room: "102", floor: "01", lastDone: Date().addingTimeInterval(-86400), frequency: "Every 6 months", iconName: "bolt.fill"),
+        MaintenanceTask(type: .cartridge, deviceName: "AirCube", deviceId: "#12098", room: "104", floor: "02", lastDone: Date().addingTimeInterval(-86400 * 5), frequency: "Every 200 hrs", iconName: "air.purifier")
+    ]
+    
     // MARK: - Cleaning Tasks
     static let cleaningTasks: [MaintenanceTask] = [
         MaintenanceTask(type: .cleaning, deviceName: "AirSeat", deviceId: "#12098 AirSeat", room: "04", floor: "01", lastDone: Date().addingTimeInterval(-3600), frequency: "Every 2 days or after 50 uses", iconName: "toilet"),

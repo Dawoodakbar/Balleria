@@ -3,9 +3,10 @@ import SwiftUI
 struct ReportIssueView: View {
     let device: Device
     @Environment(\.presentationMode) var presentationMode
-    @State private var selectedIncident: IncidentType = .deviceMoved
-    @State private var deviceMoved: Bool = true
-    @State private var unexpectedLocation: Bool = false
+    
+    @State private var selectedIncident: String = "Select Incident Type"
+    @State private var showIncidentMenu = true
+    @State private var deviceInfo: String = ""
     @State private var location: String = ""
     @State private var description: String = ""
     @State private var notifyAdmin: Bool = true
@@ -13,208 +14,193 @@ struct ReportIssueView: View {
     
     var body: some View {
         VStack(spacing: 0) {
-            // Header
+            // 1. Header
             HStack {
                 Button(action: { presentationMode.wrappedValue.dismiss() }) {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 18, weight: .semibold))
                         .foregroundColor(AppColors.primary)
                 }
-                
                 Spacer()
-                
                 Text("Report Suspicious Activity")
                     .font(AppFonts.bold(size: 18))
                     .foregroundColor(AppColors.primary)
-                
                 Spacer()
-                
-                Spacer().frame(width: 40)
+                // Invisible spacer for balance
+                Image(systemName: "chevron.left").opacity(0)
             }
-            .padding()
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16)
+            .background(Color.white)
             
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    // Description text
+                VStack(alignment: .leading, spacing: 18) {
+                    // Description Text
                     Text("Help us investigate by providing details about unusual device behavior or location changes")
                         .font(AppFonts.regular(size: 14))
-                        .foregroundColor(AppColors.textSecondary)
-                        .padding(.horizontal)
+                        .foregroundColor(.gray)
+                        .lineSpacing(4)
                     
-                    VStack(alignment: .leading, spacing: 20) {
-                        // Device Information
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Device Information")
-                                .font(AppFonts.bold(size: 14))
-                                .foregroundColor(AppColors.textPrimary)
-                            
-                            HStack {
-                                Text("\(device.name) \(device.id)")
-                                    .font(AppFonts.regular(size: 14))
-                                    .foregroundColor(AppColors.textSecondary)
-                                Spacer()
-                            }
-                            .padding()
-                            .background(AppColors.backgroundSecondary)
-                            .cornerRadius(10)
-                        }
+                    // Device Information
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Device Information")
+                            .font(AppFonts.bold(size: 14))
+                            .foregroundColor(AppColors.primary)
+                        TextField("Enter Device Info", text: $deviceInfo)
+                            .padding(8)
+                            .background(Color.white)
+                            .clipShape(.capsule)
+                            .overlay(RoundedRectangle(cornerRadius: 15).stroke(Color.gray.opacity(0.2), lineWidth: 1))
+                    }
+                    
+                    // Incident Type (Dropdown style)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Incident Type")
+                            .font(AppFonts.bold(size: 14))
+                            .foregroundColor(AppColors.primary)
                         
-                        // Incident Type
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Incident Type")
-                                .font(AppFonts.bold(size: 14))
-                                .foregroundColor(AppColors.textPrimary)
-                            
-                            Menu {
-                                ForEach(IncidentType.allCases, id: \.self) { type in
-                                    Button(type.rawValue) {
-                                        selectedIncident = type
-                                    }
-                                }
-                            } label: {
+                        VStack(spacing: 0) {
+                            Button(action: { showIncidentMenu.toggle() }) {
                                 HStack {
-                                    Text(selectedIncident.rawValue)
-                                        .font(AppFonts.regular(size: 14))
-                                        .foregroundColor(.black)
+                                    Text(selectedIncident)
+                                        .foregroundColor(selectedIncident == "Select Incident Type" ? .gray : AppColors.primary)
                                     Spacer()
                                     Image(systemName: "chevron.down")
-                                        .font(.system(size: 12))
                                         .foregroundColor(.gray)
                                 }
                                 .padding()
                                 .background(Color.white)
-                                .cornerRadius(10)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 10)
-                                        .stroke(Color.gray.opacity(0.2), lineWidth: 1)
-                                )
+                                .cornerRadius(showIncidentMenu ? 0 : 15, corners: [.topLeft, .topRight])
+                                .cornerRadius(15, corners: [.bottomLeft, .bottomRight])
+                                .overlay(RoundedRectangle(cornerRadius: 15).stroke(Color.gray.opacity(0.2), lineWidth: 1))
                             }
-                        }
-                        
-                        // Device Moved Options
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text("Device Moved")
-                                .font(AppFonts.bold(size: 14))
-                                .foregroundColor(AppColors.textPrimary)
                             
-                            VStack(alignment: .leading, spacing: 8) {
-                                Toggle(isOn: $deviceMoved) {
-                                    Text("Device Moved")
-                                        .font(AppFonts.regular(size: 14))
+                            if showIncidentMenu {
+                                VStack(alignment: .leading, spacing: 0) {
+                                    IncidentOptionRow(title: "Device Moved", isSelected: false) { selectedIncident = "Device Moved"; showIncidentMenu = false }
+                                    Divider()
+                                    IncidentOptionRow(title: "Unexpected Location", isSelected: false) { selectedIncident = "Unexpected Location"; showIncidentMenu = false }
+                                    Divider()
+                                    IncidentOptionRow(title: "Device Missing", isSelected: true) { selectedIncident = "Device Missing"; showIncidentMenu = false }
+                                    Divider()
+                                    IncidentOptionRow(title: "Other", isSelected: false) { selectedIncident = "Other"; showIncidentMenu = false }
                                 }
-                                .toggleStyle(CheckboxToggleStyle())
-                                
-                                Toggle(isOn: $unexpectedLocation) {
-                                    Text("Unexpected Location")
-                                        .font(AppFonts.regular(size: 14))
-                                }
-                                .toggleStyle(CheckboxToggleStyle())
-                            }
-                        }
-                        
-                        // Location Of Suspicion
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Location Of Suspicion")
-                                .font(AppFonts.bold(size: 14))
-                                .foregroundColor(AppColors.textPrimary)
-                            
-                            TextField("Enter Location", text: $location)
-                                .font(AppFonts.regular(size: 14))
-                                .padding()
                                 .background(Color.white)
-                                .cornerRadius(10)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 10)
-                                        .stroke(Color.gray.opacity(0.2), lineWidth: 1)
-                                )
-                        }
-                        
-                        // Description
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Description")
-                                .font(AppFonts.bold(size: 14))
-                                .foregroundColor(AppColors.textPrimary)
-                            
-                            ZStack(alignment: .topLeading) {
-                                TextEditor(text: $description)
-                                    .font(AppFonts.regular(size: 14))
-                                    .frame(height: 100)
-                                    .padding(8)
-                                    .background(Color.white)
-                                    .cornerRadius(10)
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 10)
-                                            .stroke(Color.gray.opacity(0.2), lineWidth: 1)
-                                    )
-                                
-                                if description.isEmpty {
-                                    Text("Enter description...")
-                                        .font(AppFonts.regular(size: 14))
-                                        .foregroundColor(Color.gray.opacity(0.5))
-                                        .padding(.horizontal, 12)
-                                        .padding(.vertical, 16)
-                                        .allowsHitTesting(false)
-                                }
+                                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.gray.opacity(0.2), lineWidth: 1))
+                                .padding(.top, -5) // Snap to the button above
                             }
                         }
-                        
-                        // Notify Options
-                        HStack(spacing: 30) {
-                            Toggle(isOn: $notifyAdmin) {
-                                Text("Notify Admin")
-                                    .font(AppFonts.semiBold(size: 14))
-                            }
-                            .toggleStyle(CheckboxToggleStyle())
-                            
-                            Toggle(isOn: $notifyTechnician) {
-                                Text("Notify Technician")
-                                    .font(AppFonts.semiBold(size: 14))
-                            }
-                            .toggleStyle(CheckboxToggleStyle())
-                        }
-                        .padding(.top, 10)
                     }
-                    .padding(.horizontal)
+                    
+                    // Location of Suspicion
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Location Of Suspicion")
+                            .font(AppFonts.bold(size: 14))
+                            .foregroundColor(AppColors.primary)
+                        TextField("Enter Location", text: $location)
+                            .padding()
+                            .background(Color.white)
+                            .cornerRadius(15)
+                            .overlay(RoundedRectangle(cornerRadius: 15).stroke(Color.gray.opacity(0.2), lineWidth: 1))
+                    }
+                    
+                    // Description
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Description")
+                            .font(AppFonts.bold(size: 14))
+                            .foregroundColor(AppColors.primary)
+                        TextEditor(text: $description)
+                            .frame(height: 100)
+                            .padding(8)
+                            .background(Color.white)
+                            .cornerRadius(15)
+                            .overlay(RoundedRectangle(cornerRadius: 15).stroke(Color.gray.opacity(0.2), lineWidth: 1))
+                            .overlay(
+                                Group {
+                                    if description.isEmpty {
+                                        Text("Enter Text here....")
+                                            .foregroundColor(.gray.opacity(0.5))
+                                            .padding(.leading, 15)
+                                            .padding(.top, 15)
+                                    }
+                                }, alignment: .topLeading
+                            )
+                    }
+                    
+                    // Notification Checkboxes (Horizontal Layout)
+                    HStack(spacing: 40) {
+                        ToggleRow(isOn: $notifyAdmin, title: "Notify Admin")
+                        ToggleRow(isOn: $notifyTechnician, title: "Notify Technician")
+                    }
+                    .padding(.vertical, 10)
                     
                     // Submit Button
-                    Button(action: {
-                        // Submit report action
-                        presentationMode.wrappedValue.dismiss()
-                    }) {
+                    Button(action: { /* Submit logic */ }) {
                         Text("Submit Report")
                             .font(AppFonts.bold(size: 16))
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 55)
+                            .frame(height: 56)
                             .background(AppColors.primary)
-                            .cornerRadius(27.5)
+                            .clipShape(Capsule())
                     }
-                    .padding(.horizontal)
-                    .padding(.top, 20)
-                    .padding(.bottom, 30)
+                    .padding(.top, 10)
                 }
+                .padding(20)
             }
         }
+        .background(Color.white.ignoresSafeArea())
         .navigationBarHidden(true)
-        .background(AppColors.backgroundSecondary.ignoresSafeArea())
     }
 }
 
-// MARK: - Checkbox Toggle Style
-struct CheckboxToggleStyle: ToggleStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HStack {
-            Image(systemName: configuration.isOn ? "checkmark.square.fill" : "square")
-                .font(.system(size: 20))
-                .foregroundColor(configuration.isOn ? AppColors.primary : .gray)
-                .onTapGesture {
-                    configuration.isOn.toggle()
+// MARK: - Helper Subviews
+
+struct IncidentOptionRow: View {
+    let title: String
+    let isSelected: Bool
+    let action: () -> Void
+    
+    var body: some View {
+        Button(action: action) {
+            HStack {
+                Text(title)
+                    .font(AppFonts.regular(size: 14))
+                    .foregroundColor(AppColors.primary)
+                Spacer()
+                if isSelected {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundColor(AppColors.primary)
                 }
-            configuration.label
+            }
+            .padding()
+            .background(isSelected ? Color.gray.opacity(0.1) : Color.white)
+        }
+    }
+}
+
+struct ToggleRow: View {
+    @Binding var isOn: Bool
+    let title: String
+    
+    var body: some View {
+        Button(action: { isOn.toggle() }) {
+            HStack(spacing: 8) {
+                Image(systemName: isOn ? "checkmark.square.fill" : "square")
+                    .foregroundColor(isOn ? AppColors.primary : .gray)
+                    .font(.system(size: 20))
+                
+                Text(title)
+                    .font(AppFonts.medium(size: 14))
+                    .foregroundColor(AppColors.primary)
+            }
         }
     }
 }
 
 #Preview {
-    ReportIssueView(device: MockData.devices[0])
+    NavigationView {
+        ReportIssueView(device: MockData.devices[0])
+    }
 }

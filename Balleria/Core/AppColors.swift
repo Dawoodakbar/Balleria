@@ -4,6 +4,7 @@ struct AppColors {
     // Primary Navy/Dark Blue
     static let primary = Color("BalleriaDarkBlue")
     
+    
     // Teal/Cyan Smoke effect
     static let accent = Color("BalleriaTeal")
     
@@ -24,6 +25,7 @@ struct AppColors {
     
     // Text
     static let textPrimary = Color("BalleriaDarkBlue")
+    static let deep = Color("BalleriaDeepBlue")
     static let textSecondary = Color(hex: "717171")
     static let textLight = Color(hex: "FFFFFF")
     

@@ -39,6 +39,7 @@ struct HeaderView: View {
     }
 }
 
+// MARK: - Info Row
 struct InfoRow: View {
     let label: String
     let value: String
@@ -55,7 +56,6 @@ struct InfoRow: View {
         }
     }
 }
-
 // MARK: - Empty Section View
 struct EmptySectionView: View {
     let icon: String
@@ -146,3 +146,21 @@ func timeAgo(_ date: Date) -> String {
     return formatter.localizedString(for: date, relativeTo: Date())
 }
 
+
+// MARK: - Checkbox Toggle Style
+struct CheckboxToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Button(action: {
+            configuration.isOn.toggle()
+        }) {
+            HStack {
+                Image(systemName: configuration.isOn ? "checkmark.square.fill" : "square")
+                    .foregroundColor(configuration.isOn ? AppColors.primary : .gray)
+                    .font(.system(size: 20))
+                
+                configuration.label
+            }
+        }
+        .buttonStyle(PlainButtonStyle())
+    }
+}

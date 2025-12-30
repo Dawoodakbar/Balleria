@@ -1,106 +1,105 @@
 import SwiftUI
 
 struct DeviceDetectedView: View {
-    @State private var selectedLoggingOption: LoggingOption = .cartridge
-    @State private var showConfirmationSheet = false
+    @State private var email: String = ""
+    @State private var password: String = ""
     var onContinue: () -> Void
     var onBack: () -> Void
     
-    enum LoggingOption: String, CaseIterable {
-        case cartridge = "Confirm Cartridge Replacement"
-        case cleaning = "Confirm Cleaning"
-        case battery = "Confirm Battery Replacement"
-    }
-    
     var body: some View {
-        VStack(spacing: 0) {
-            HeaderView(title: "Device Detected", onBack: onBack)
+        ZStack(alignment: .topLeading) {
+            AppColors.primary.ignoresSafeArea()
             
-            ZStack {
-                AppColors.backgroundSecondary.ignoresSafeArea()
-                
-                VStack(spacing: 0) {
-                    BalleriaCard {
-                        VStack(spacing: 25) {
-                            // Device Info Card
-                            VStack(alignment: .leading, spacing: 12) {
-                                InfoRow(label: "Device ID:", value: "123456")
-                                InfoRow(label: "Device Type:", value: "AirSeat")
-                                InfoRow(label: "Last Check-In:", value: "3 days ago")
-                            }
-                            .padding()
-                            .background(AppColors.backgroundSecondary)
-                            .cornerRadius(12)
-                            
-                            // Logging Options
-                            VStack(alignment: .leading, spacing: 15) {
-                                ForEach(LoggingOption.allCases, id: \.self) { option in
-                                    LoggingOptionRow(
-                                        title: option.rawValue,
-                                        isSelected: selectedLoggingOption == option
-                                    ) {
-                                        selectedLoggingOption = option
-                                    }
-                                }
-                            }
-                            .padding(.horizontal, 5)
-                            
-                            Spacer().frame(height: 20)
-                            
-                            BalleriaButton(title: "Continue", style: .primary) {
-                                showConfirmationSheet = true
-                            }
+            VStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack {
+                        Button(action: onBack) {
+                            Image(systemName: "chevron.left")
+                                .foregroundColor(AppColors.primary)
+                                .padding(10)
+                                .background(Color.white)
+                                .clipShape(Circle())
                         }
-                        .padding(.vertical, 10)
+                        Spacer()
                     }
                     .padding(.horizontal, 24)
-                    .offset(y: -40)
+                    .padding(.top, 24)
+                    .padding(.bottom, 16)
                     
-                    Spacer()
+                    Text("Device Detected")
+                        .font(AppFonts.bold(size: 24))
+                        .foregroundColor(AppColors.primary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.bottom, 24)
                 }
-            }
-        }
-        .background(AppColors.primary.ignoresSafeArea())
-        .sheet(isPresented: $showConfirmationSheet) {
-            Group {
-                switch selectedLoggingOption {
-                case .cartridge:
-                    CartridgeReplacementView(isPresented: $showConfirmationSheet)
-                case .cleaning:
-                    CleaningConfirmationView(isPresented: $showConfirmationSheet)
-                case .battery:
-                    BatteryReplacementView(isPresented: $showConfirmationSheet)
+                .background(Color.white)
+                
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 20) {
+                        VStack(alignment: .leading, spacing: 12) {
+                            DeviceInfoRow(label: "Device ID:", value: "123455")
+                            DeviceInfoRow(label: "Device Type:", value: "AirSeat")
+                            DeviceInfoRow(label: "Last Check-In:", value: "3 days ago")
+                        }
+                        .padding()
+                        .background(AppColors.backgroundSecondary)
+                        .cornerRadius(16)
+                        
+                        VStack(spacing: 20) {
+                            BalleriaTextField(
+                                label: "Email",
+                                placeholder: "Enter Your Email Address",
+                                text: $email,
+                                iconName: "envelope.fill"
+                            )
+                            
+                            BalleriaTextField(
+                                label: "Password",
+                                placeholder: "Enter Your Password",
+                                text: $password,
+                                iconName: "eye.fill",
+                                isSecure: true
+                            )
+                        }
+                        
+                        Spacer()
+                            .frame(height: 20)
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.top, 24)
                 }
+                .background(Color.white)
+                
+                VStack(spacing: 0) {
+                    BalleriaButton(title: "Continue", style: .primary) {
+                        onContinue()
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.top, 20)
+                    .padding(.bottom, 20)
+                }
+                .background(Color.white)
+                .ignoresSafeArea(edges: .bottom)
             }
-            .presentationDetents([.medium, .large])
+            .background(Color.white)
+            .cornerRadius(40, corners: [.topLeft, .topRight])
         }
     }
 }
 
-// MARK: - Logging Option Row
-struct LoggingOptionRow: View {
-    let title: String
-    let isSelected: Bool
-    let action: () -> Void
+struct DeviceInfoRow: View {
+    let label: String
+    let value: String
     
     var body: some View {
-        Button(action: action) {
-            HStack(spacing: 12) {
-                Circle()
-                    .stroke(AppColors.primary, lineWidth: 2)
-                    .frame(width: 22, height: 22)
-                    .overlay(
-                        Circle()
-                            .fill(isSelected ? AppColors.primary : Color.clear)
-                            .frame(width: 12, height: 12)
-                    )
-                
-                Text(title)
-                    .font(AppFonts.medium(size: 14))
-                    .foregroundColor(isSelected ? AppColors.primary : AppColors.textPrimary)
-                
-                Spacer()
-            }
+        HStack {
+            Text(label)
+                .font(AppFonts.medium(size: 14))
+                .foregroundColor(AppColors.textPrimary)
+            Text(value)
+                .font(AppFonts.regular(size: 14))
+                .foregroundColor(AppColors.textPrimary.opacity(0.7))
+            Spacer()
         }
     }
 }
@@ -108,3 +107,5 @@ struct LoggingOptionRow: View {
 #Preview {
     DeviceDetectedView(onContinue: {}, onBack: {})
 }
+
+
